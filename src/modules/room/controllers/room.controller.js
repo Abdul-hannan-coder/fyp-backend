@@ -161,14 +161,12 @@ const deleteBlock = async (req, res) => {
     });
     if (!block) return errorResponse(res, 'Block not found', 404);
 
-    // Check if block has floors with rooms
-    const roomCount = await Room.count({
-      include: [{ model: Floor, as: 'floor', where: { block_id: block.id } }],
-    });
-
-    if (roomCount > 0) {
-      return errorResponse(res, 'Cannot delete block with existing rooms. Remove rooms first or deactivate the block.', 400);
-    }
+    // Admin force-delete: remove every room in this block (rooms cascade-clean
+    // their allocations/images), then the floors cascade with the block.
+    const floors = await Floor.findAll({ where: { block_id: block.id }, attributes: ['id'] });
+    const floorIds = floors.map((f) => f.id);
+    await Room.destroy({ where: { block_id: block.id } });
+    if (floorIds.length) await Room.destroy({ where: { floor_id: floorIds } });
 
     await block.destroy();
     return successResponse(res, null, 'Block deleted successfully');
@@ -303,10 +301,8 @@ const deleteFloor = async (req, res) => {
     const floor = await Floor.findByPk(req.params.id);
     if (!floor) return errorResponse(res, 'Floor not found', 404);
 
-    const roomCount = await Room.count({ where: { floor_id: floor.id } });
-    if (roomCount > 0) {
-      return errorResponse(res, 'Cannot delete floor with existing rooms. Remove rooms first or deactivate.', 400);
-    }
+    // Admin force-delete: remove the floor's rooms (cascade-clean allocations/images).
+    await Room.destroy({ where: { floor_id: floor.id } });
 
     await floor.destroy();
     return successResponse(res, null, 'Floor deleted successfully');
@@ -405,10 +401,9 @@ const deleteRoomType = async (req, res) => {
     const roomType = await RoomType.findByPk(req.params.id);
     if (!roomType) return errorResponse(res, 'Room type not found', 404);
 
-    const roomCount = await Room.count({ where: { room_type_id: roomType.id } });
-    if (roomCount > 0) {
-      return errorResponse(res, 'Cannot delete room type with existing rooms. Reassign rooms first or deactivate.', 400);
-    }
+    // Admin force-delete: remove every room of this type automatically (rooms
+    // cascade-clean their allocations/images); the type's images cascade too.
+    await Room.destroy({ where: { room_type_id: roomType.id } });
 
     await roomType.destroy();
     return successResponse(res, null, 'Room type deleted successfully');
