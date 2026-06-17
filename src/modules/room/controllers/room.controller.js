@@ -656,9 +656,8 @@ const deleteRoom = async (req, res) => {
     const room = await Room.findByPk(req.params.id);
     if (!room) return errorResponse(res, 'Room not found', 404);
 
-    if (room.current_occupancy > 0) {
-      return errorResponse(res, 'Cannot delete an occupied room. Vacate the room first.', 400);
-    }
+    // Admins may delete a room even if it is occupied. Related allocations are
+    // removed by the database's ON DELETE CASCADE on allocations.room_id.
 
     const roomImages = await RoomImage.findAll({ where: { room_id: room.id } });
     for (const image of roomImages) {

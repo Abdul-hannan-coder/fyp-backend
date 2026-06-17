@@ -163,8 +163,8 @@ const validateVerifyPayment = [
   body('status')
     .notEmpty()
     .withMessage('Status is required')
-    .isIn(['paid', 'partial', 'waived'])
-    .withMessage('Status must be one of: paid, partial, waived'),
+    .isIn(['paid', 'partial', 'waived', 'rejected'])
+    .withMessage('Status must be one of: paid, partial, waived, rejected'),
   body('remarks')
     .optional()
     .isString()

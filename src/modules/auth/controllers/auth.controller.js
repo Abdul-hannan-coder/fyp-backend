@@ -347,8 +347,6 @@ const login = async (req, res) => {
     logger.info('AUTH_CONTROLLER', 'Login OTP issued', { email: user.email });
 
     const payload = { otp_required: true, email: user.email };
-    // Dev convenience so the code can be used without a real inbox (never in prod).
-    if (process.env.NODE_ENV === 'development') payload.dev_otp = otp;
     return successResponse(res, payload, 'A verification code has been sent to your email.');
   } catch (error) {
     logger.error('AUTH_CONTROLLER', 'Login handler error', error);

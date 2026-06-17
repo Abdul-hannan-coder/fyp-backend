@@ -350,6 +350,22 @@ const recordPayment = async (paymentData, adminId) => {
 const verifyPayment = async (paymentId, verificationData, adminId) => {
   const payment = await getPaymentById(paymentId);
 
+  // Rejecting a payment = the submitted proof is not accepted. "rejected" is not
+  // a Payment status, so mark any pending proof rejected and leave the payment
+  // unpaid (overdue if past its due date, else pending). Allocation stays inactive.
+  if (verificationData.status === 'rejected') {
+    await PaymentProof.update(
+      { status: 'rejected', verified_by: adminId, verified_at: new Date(), remarks: verificationData.remarks || null },
+      { where: { payment_id: paymentId, status: 'pending' } },
+    );
+    const overdue = payment.due_date && new Date(payment.due_date) < new Date();
+    payment.status = overdue ? 'overdue' : 'pending';
+    payment.verified_by = adminId;
+    payment.verified_at = new Date();
+    payment.remarks = verificationData.remarks;
+    return payment.save();
+  }
+
   payment.status = verificationData.status;
   payment.verified_by = adminId;
   payment.verified_at = new Date();
