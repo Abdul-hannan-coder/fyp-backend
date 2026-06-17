@@ -1,0 +1,484 @@
+# ═══════════════════════════════════════════════════════════════
+# MESS MANAGEMENT PATHS
+# ═══════════════════════════════════════════════════════════════
+
+/mess/plans:
+  get:
+    tags: [Mess]
+    summary: Get mess plans
+    operationId: getMessPlans
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+      - name: status
+        in: query
+        schema: { type: string, enum: [active, inactive] }
+      - name: plan_type
+        in: query
+        schema: { type: string, enum: [breakfast, lunch, dinner, combined, breakfast_lunch, lunch_dinner, full] }
+    responses:
+      '200':
+        description: Mess plans list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+  post:
+    tags: [Mess]
+    summary: Create mess plan
+    operationId: createMessPlan
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateMessPlanRequest'
+    responses:
+      '201':
+        description: Mess plan created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessPlanResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+
+/mess/plans/{id}:
+  get:
+    tags: [Mess]
+    summary: Get mess plan by ID
+    operationId: getMessPlanById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Mess plan details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessPlanResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+  put:
+    tags: [Mess]
+    summary: Update mess plan
+    operationId: updateMessPlan
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateMessPlanRequest'
+    responses:
+      '200':
+        description: Mess plan updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessPlanResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+  delete:
+    tags: [Mess]
+    summary: Delete mess plan
+    operationId: deleteMessPlan
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Mess plan deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+/mess/subscribe/{planId}:
+  post:
+    tags: [Mess]
+    summary: Subscribe to mess plan
+    operationId: subscribeMessPlan
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: planId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/SubscribeMessPlanRequest'
+    responses:
+      '201':
+        description: Subscription created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessSubscriptionResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+/mess/my-plan:
+  get:
+    tags: [Mess]
+    summary: Get my mess plan
+    operationId: getMyMessPlan
+    security:
+      - BearerAuth: []
+    responses:
+      '200':
+        description: Current subscription
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+  patch:
+    tags: [Mess]
+    summary: Change my mess plan
+    operationId: changeMyMessPlan
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ChangeMessPlanRequest'
+    responses:
+      '200':
+        description: Subscription updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessSubscriptionResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+/mess/menu:
+  get:
+    tags: [Mess]
+    summary: Get meal menus
+    operationId: getMealMenu
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+      - name: menu_date
+        in: query
+        schema: { type: string, format: date }
+      - name: meal_type
+        in: query
+        schema: { type: string, enum: [breakfast, lunch, dinner] }
+      - name: start_date
+        in: query
+        schema: { type: string, format: date }
+      - name: end_date
+        in: query
+        schema: { type: string, format: date }
+    responses:
+      '200':
+        description: Meal menu list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+  post:
+    tags: [Mess]
+    summary: Create meal menu
+    operationId: addMealMenu
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateMealMenuRequest'
+    responses:
+      '201':
+        description: Meal menu created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MealMenuResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+
+/mess/menu/by-date/{date}:
+  get:
+    tags: [Mess]
+    summary: Get meal menus by date
+    operationId: getMealMenuByDate
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: date
+        in: path
+        required: true
+        schema: { type: string, format: date }
+    responses:
+      '200':
+        description: Meal menu list for date
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+/mess/billing:
+  get:
+    tags: [Mess]
+    summary: Get my billing records
+    operationId: getMyMessBilling
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+      - name: status
+        in: query
+        schema: { type: string, enum: [pending, paid, partial, waived] }
+      - name: month
+        in: query
+        schema: { type: string, format: date }
+    responses:
+      '200':
+        description: Billing list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+/mess/billing/{id}:
+  get:
+    tags: [Mess]
+    summary: Get billing details by ID
+    operationId: getMessBillingById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Billing details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MessBillingResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+/mess/admin/plans:
+  get:
+    tags: [Mess]
+    summary: Get all mess plans (admin)
+    operationId: getAdminMessPlans
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+      - name: status
+        in: query
+        schema: { type: string, enum: [active, inactive] }
+      - name: plan_type
+        in: query
+        schema: { type: string, enum: [breakfast, lunch, dinner, combined, breakfast_lunch, lunch_dinner, full] }
+    responses:
+      '200':
+        description: Plans list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+
+/mess/admin/menu:
+  get:
+    tags: [Mess]
+    summary: Get meal menus (admin)
+    operationId: getAdminMealMenu
+    security:
+      - BearerAuth: []
+    responses:
+      '200':
+        description: Meal menus list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+
+/mess/admin/billing/generate:
+  post:
+    tags: [Mess]
+    summary: Generate monthly billing
+    operationId: generateMessBilling
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/GenerateMessBillingRequest'
+    responses:
+      '201':
+        description: Billing generated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+
+/mess/admin/billing/report:
+  get:
+    tags: [Mess]
+    summary: Get billing report
+    operationId: getMessBillingReport
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: month
+        in: query
+        schema: { type: string, format: date }
+      - name: status
+        in: query
+        schema: { type: string, enum: [pending, paid, partial, waived] }
+    responses:
+      '200':
+        description: Billing report
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+
+/mess/admin/subscriptions:
+  get:
+    tags: [Mess]
+    summary: Get mess subscriptions
+    operationId: getMessSubscriptions
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+      - name: status
+        in: query
+        schema: { type: string, enum: [active, paused, ended] }
+      - name: student_id
+        in: query
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Subscription list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'

@@ -1,0 +1,816 @@
+# ═══════════════════════════════════════════════════════════════
+# FEE STRUCTURE PATHS
+# ═══════════════════════════════════════════════════════════════
+
+/fees/fee-structures:
+  post:
+    tags: [Fees - Fee Structures]
+    summary: Create fee structure
+    description: Admin defines a new fee type and amount
+    operationId: createFeeStructure
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateFeeStructureRequest'
+    responses:
+      '201':
+        description: Fee structure created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeStructureResponse'
+      '400':
+        description: Validation failed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+  get:
+    tags: [Fees - Fee Structures]
+    summary: Get all fee structures
+    description: Retrieve fee structures with optional filters
+    operationId: getAllFeeStructures
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 10
+      - name: fee_type
+        in: query
+        schema:
+          type: string
+          enum: [hostel_rent, security_deposit, mess_fee, maintenance, late_fee, other]
+      - name: academic_year
+        in: query
+        schema:
+          type: string
+      - name: semester
+        in: query
+        schema:
+          type: string
+      - name: room_type_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+      - name: is_mandatory
+        in: query
+        schema:
+          type: boolean
+    responses:
+      '200':
+        description: Fee structures list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeStructuresListResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+
+/fees/fee-structures/{id}:
+  get:
+    tags: [Fees - Fee Structures]
+    summary: Get fee structure details
+    operationId: getFeeStructureById
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Fee structure details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeStructureResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '404':
+        $ref: '#/components/responses/NotFound'
+
+  put:
+    tags: [Fees - Fee Structures]
+    summary: Update fee structure
+    description: Admin updates fee structure details
+    operationId: updateFeeStructure
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateFeeStructureRequest'
+    responses:
+      '200':
+        description: Fee structure updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeStructureResponse'
+      '400':
+        description: Validation failed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+  delete:
+    tags: [Fees - Fee Structures]
+    summary: Delete fee structure
+    description: Admin deactivates a fee structure
+    operationId: deleteFeeStructure
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Fee structure deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeStructureResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+
+# ═══════════════════════════════════════════════════════════════
+# PAYMENT PATHS
+# ═══════════════════════════════════════════════════════════════
+
+/fees/payments:
+  post:
+    tags: [Fees - Payments]
+    summary: Record a payment
+    description: Admin/Warden records a student payment
+    operationId: recordPayment
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RecordPaymentRequest'
+    responses:
+      '201':
+        description: Payment recorded
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentResponse'
+      '400':
+        description: Validation failed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+  get:
+    tags: [Fees - Payments]
+    summary: Get all payments
+    description: Admin/Warden retrieves all payments
+    operationId: getAllPayments
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 10
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum: [pending, partial, paid, overdue, waived, refunded]
+      - name: student_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Payments list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentsListResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+/fees/payments/my:
+  get:
+    tags: [Fees - Payments]
+    summary: Get my payments
+    description: Student retrieves their payment records
+    operationId: getMyPayments
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 10
+    responses:
+      '200':
+        description: Your payments
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentsListResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+
+/fees/payments/summary:
+  get:
+    tags: [Fees - Payments]
+    summary: Get payment summary
+    description: Student views total dues, paid, and pending amounts
+    operationId: getMyPaymentSummary
+    security:
+      - bearerAuth: []
+    responses:
+      '200':
+        description: Payment summary
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentSummaryResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+
+/fees/payments/calculate-late-fees:
+  post:
+    tags: [Fees - Payments]
+    summary: Calculate late fees
+    description: Admin triggers late fee calculation for overdue payments
+    operationId: calculateLateFees
+    security:
+      - bearerAuth: []
+    responses:
+      '200':
+        description: Late fees calculated
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                message:
+                  type: string
+                data:
+                  type: object
+                  properties:
+                    count:
+                      type: integer
+                      description: Number of payments with late fees applied
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+/fees/payments/{id}:
+  get:
+    tags: [Fees - Payments]
+    summary: Get payment details
+    operationId: getPaymentById
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Payment details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentDetailResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+
+/fees/payments/{id}/verify:
+  patch:
+    tags: [Fees - Payments]
+    summary: Verify payment
+    description: Admin verifies a payment as paid/waived
+    operationId: verifyPayment
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/VerifyPaymentRequest'
+    responses:
+      '200':
+        description: Payment verified
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentDetailResponse'
+      '400':
+        description: Invalid status or validation failed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+/fees/payments/{id}/receipt:
+  get:
+    tags: [Fees - Payments]
+    summary: Get payment receipt
+    description: Retrieve payment receipt number and details
+    operationId: getPaymentReceipt
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Payment receipt
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentReceiptResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        description: Payment not found or receipt not generated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+
+# ═══════════════════════════════════════════════════════════════
+# PAYMENT PROOF PATHS
+# ═══════════════════════════════════════════════════════════════
+
+/fees/payments/{paymentId}/proof:
+  post:
+    tags: [Fees - Payment Proofs]
+    summary: Submit payment proof
+    description: Student submits a payment proof using a proof file, a transaction ID, or both.
+    operationId: uploadPaymentProof
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            $ref: '#/components/schemas/UploadPaymentProofRequest'
+    responses:
+      '201':
+        description: Payment proof submitted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentProofDetailResponse'
+      '400':
+        description: Validation failed or invalid proof file
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+
+/fees/payments/{paymentId}/proofs:
+  get:
+    tags: [Fees - Payment Proofs]
+    summary: Get payment proofs
+    description: Admin/Warden can view proofs for any payment; students can only view proofs for their own payments.
+    operationId: getPaymentProofs
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: paymentId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Payment proofs retrieved
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentProofsListResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+
+/fees/payment-proofs/{proofId}/verify:
+  patch:
+    tags: [Fees - Payment Proofs]
+    summary: Verify payment proof
+    description: Admin/Warden verifies a pending payment proof and marks the linked payment as paid.
+    operationId: verifyPaymentProof
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: proofId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/VerifyPaymentProofRequest'
+    responses:
+      '200':
+        description: Payment proof verified
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentProofDetailResponse'
+      '400':
+        description: Validation failed or proof is not pending
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+
+/fees/payment-proofs/{proofId}/reject:
+  patch:
+    tags: [Fees - Payment Proofs]
+    summary: Reject payment proof
+    description: Admin/Warden rejects a pending payment proof with required remarks.
+    operationId: rejectPaymentProof
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: proofId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RejectPaymentProofRequest'
+    responses:
+      '200':
+        description: Payment proof rejected
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PaymentProofDetailResponse'
+      '400':
+        description: Validation failed or proof is not pending
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+
+# ═══════════════════════════════════════════════════════════════
+# REFUND PATHS
+# ═══════════════════════════════════════════════════════════════
+
+/fees/refunds:
+  post:
+    tags: [Fees - Refunds]
+    summary: Create refund request
+    description: Admin/Warden initiates a refund for a payment
+    operationId: createRefund
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateRefundRequest'
+    responses:
+      '201':
+        description: Refund request created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundResponse'
+      '400':
+        description: Validation failed or invalid refund amount
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+  get:
+    tags: [Fees - Refunds]
+    summary: Get all refunds
+    description: Admin/Warden retrieves all refund requests
+    operationId: getAllRefunds
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 10
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum: [pending, approved, processed, rejected]
+      - name: student_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Refunds list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundsListResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+/fees/refunds/my:
+  get:
+    tags: [Fees - Refunds]
+    summary: Get my refunds
+    description: Student retrieves their refund requests
+    operationId: getMyRefunds
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 10
+    responses:
+      '200':
+        description: Your refunds
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundsListResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+
+/fees/refunds/{id}:
+  get:
+    tags: [Fees - Refunds]
+    summary: Get refund details
+    operationId: getRefundById
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Refund details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundDetailResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+      '404':
+        $ref: '#/components/responses/NotFound'
+
+/fees/refunds/{id}/review:
+  patch:
+    tags: [Fees - Refunds]
+    summary: Review refund request
+    description: Admin approves or rejects a refund
+    operationId: reviewRefund
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ReviewRefundRequest'
+    responses:
+      '200':
+        description: Refund reviewed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundDetailResponse'
+      '400':
+        description: Invalid status or refund already reviewed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+/fees/refunds/{id}/process:
+  patch:
+    tags: [Fees - Refunds]
+    summary: Process refund
+    description: Admin marks an approved refund as processed
+    operationId: processRefund
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Refund processed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefundDetailResponse'
+      '400':
+        description: Refund not approved or already processed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+# ═══════════════════════════════════════════════════════════════
+# DASHBOARD PATH
+# ═══════════════════════════════════════════════════════════════
+
+/fees/dashboard:
+  get:
+    tags: [Fees - Dashboard]
+    summary: Get fee dashboard
+    description: Admin/Warden gets fee collection statistics
+    operationId: getFeeDashboard
+    security:
+      - bearerAuth: []
+    responses:
+      '200':
+        description: Fee dashboard statistics
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/FeeDashboardResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'

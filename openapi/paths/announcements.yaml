@@ -1,0 +1,236 @@
+# ═══════════════════════════════════════════════════════════════
+# ANNOUNCEMENTS PATHS
+# ═══════════════════════════════════════════════════════════════
+
+/announcements:
+  get:
+    tags: [Announcements]
+    summary: Get active announcements
+    description: Public announcement feed with optional filters.
+    operationId: getActiveAnnouncements
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+      - name: category
+        in: query
+        schema: { type: string, enum: [general, maintenance, event, rule_change, emergency, important] }
+      - name: priority
+        in: query
+        schema: { type: string, enum: [low, medium, high] }
+      - name: target_audience
+        in: query
+        schema: { type: string, enum: [all_students, all_staff, specific_year, specific_floor, all] }
+      - name: search
+        in: query
+        schema: { type: string }
+    responses:
+      '200':
+        description: Announcement list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementListResponse'
+
+  post:
+    tags: [Announcements]
+    summary: Create announcement
+    description: Admin/warden can create an announcement and optionally upload an image.
+    operationId: createAnnouncement
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            $ref: '#/components/schemas/CreateAnnouncementRequest'
+    responses:
+      '201':
+        description: Announcement created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+
+/announcements/my-floor:
+  get:
+    tags: [Announcements]
+    summary: Get targeted announcements for current student
+    operationId: getTargetedAnnouncements
+    security:
+      - BearerAuth: []
+    responses:
+      '200':
+        description: Targeted announcement list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementListResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+/announcements/by-category/{category}:
+  get:
+    tags: [Announcements]
+    summary: Get announcements by category
+    operationId: getAnnouncementsByCategory
+    parameters:
+      - name: category
+        in: path
+        required: true
+        schema: { type: string, enum: [general, maintenance, event, rule_change, emergency, important] }
+    responses:
+      '200':
+        description: Announcement list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementListResponse'
+
+/announcements/{id}:
+  get:
+    tags: [Announcements]
+    summary: Get announcement by ID
+    operationId: getAnnouncementById
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Announcement details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementResponse'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+  put:
+    tags: [Announcements]
+    summary: Update announcement
+    operationId: updateAnnouncement
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            $ref: '#/components/schemas/UpdateAnnouncementRequest'
+    responses:
+      '200':
+        description: Announcement updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementResponse'
+  delete:
+    tags: [Announcements]
+    summary: Delete announcement
+    operationId: deleteAnnouncement
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Announcement deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+
+/announcements/{id}/mark-read:
+  post:
+    tags: [Announcements]
+    summary: Mark announcement as read
+    operationId: markAnnouncementRead
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Read record created or updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+
+/announcements/{id}/publish:
+  patch:
+    tags: [Announcements]
+    summary: Publish or schedule announcement
+    operationId: publishAnnouncement
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/PublishAnnouncementRequest'
+    responses:
+      '200':
+        description: Announcement published or scheduled
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementResponse'
+
+/announcements/admin:
+  get:
+    tags: [Announcements]
+    summary: List all announcements for admin
+    operationId: getAllAnnouncements
+    security:
+      - BearerAuth: []
+    responses:
+      '200':
+        description: Admin announcement list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementListResponse'
+
+/announcements/admin/analytics:
+  get:
+    tags: [Announcements]
+    summary: Get announcement analytics
+    operationId: getAnnouncementAnalytics
+    security:
+      - BearerAuth: []
+    responses:
+      '200':
+        description: Announcement analytics
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnnouncementAnalyticsResponse'

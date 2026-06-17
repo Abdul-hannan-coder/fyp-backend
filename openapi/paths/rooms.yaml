@@ -1,0 +1,988 @@
+# ═══════════════════════════════════════════════════════════════
+# MODULE 3: ROOM MANAGEMENT PATHS
+# ═══════════════════════════════════════════════════════════════
+
+# ── Blocks ─────────────────────────────────────────────────────
+
+/rooms/blocks:
+  post:
+    tags: [Blocks]
+    summary: Create a block (Admin/Warden)
+    operationId: createBlock
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateBlockRequest'
+          example:
+            name: Block A
+            description: Boys hostel block
+            total_floors: 5
+    responses:
+      '201':
+        description: Block created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Name already exists
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+  get:
+    tags: [Blocks]
+    summary: Get all blocks
+    operationId: getAllBlocks
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+      - name: search
+        in: query
+        schema: { type: string }
+      - name: is_active
+        in: query
+        schema: { type: string, enum: ['true', 'false'] }
+      - name: sortBy
+        in: query
+        schema: { type: string, default: created_at }
+      - name: order
+        in: query
+        schema: { type: string, enum: [ASC, DESC], default: DESC }
+    responses:
+      '200':
+        description: Blocks list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/rooms/blocks/{id}:
+  get:
+    tags: [Blocks]
+    summary: Get block by ID (with floors and rooms)
+    operationId: getBlockById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Block details with hierarchy
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  put:
+    tags: [Blocks]
+    summary: Update block (Admin/Warden)
+    operationId: updateBlock
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateBlockRequest'
+    responses:
+      '200':
+        description: Block updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Name already exists
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  delete:
+    tags: [Blocks]
+    summary: Delete block (Admin only)
+    description: Fails if block has rooms.
+    operationId: deleteBlock
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Block deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Block has existing rooms
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+# ── Floors ─────────────────────────────────────────────────────
+
+/rooms/floors:
+  post:
+    tags: [Floors]
+    summary: Create a floor (Admin/Warden)
+    operationId: createFloor
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateFloorRequest'
+          example:
+            block_id: "f9d7a49d-0b54-4f91-a9d6-8b74b615a0dc"
+            floor_number: 2
+            description: Second floor
+            total_rooms: 10
+    responses:
+      '201':
+        description: Floor created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Floor already exists in block
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        description: Block not found
+      '500':
+        $ref: '#/components/responses/ServerError'
+  get:
+    tags: [Floors]
+    summary: Get all floors
+    operationId: getAllFloors
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 20 }
+      - name: block_id
+        in: query
+        schema: { type: string, format: uuid }
+        description: Filter by block
+      - name: is_active
+        in: query
+        schema: { type: string, enum: ['true', 'false'] }
+    responses:
+      '200':
+        description: Floors list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/rooms/floors/{id}:
+  get:
+    tags: [Floors]
+    summary: Get floor by ID (with rooms)
+    operationId: getFloorById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Floor details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  put:
+    tags: [Floors]
+    summary: Update floor (Admin/Warden)
+    operationId: updateFloor
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateFloorRequest'
+    responses:
+      '200':
+        description: Floor updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  delete:
+    tags: [Floors]
+    summary: Delete floor (Admin only)
+    description: Fails if floor has rooms.
+    operationId: deleteFloor
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Floor deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Floor has existing rooms
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+# ── Room Types ─────────────────────────────────────────────────
+
+/rooms/room-types:
+  post:
+    tags: [Room Types]
+    summary: Create room type (Admin only)
+    operationId: createRoomType
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateRoomTypeRequest'
+          example:
+            name: Double
+            description: Double occupancy room
+            capacity: 2
+            base_price: 15000.00
+            amenities: { ac: true, attached_bath: true, wifi: true }
+    responses:
+      '201':
+        description: Room type created
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                data:
+                  type: object
+                  properties:
+                    room_type:
+                      $ref: '#/components/schemas/RoomType'
+      '400':
+        description: Name already exists
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  get:
+    tags: [Room Types]
+    summary: Get all room types
+    operationId: getAllRoomTypes
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: is_active
+        in: query
+        schema: { type: string, enum: ['true', 'false'] }
+    responses:
+      '200':
+        description: Room types list
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                data:
+                  type: object
+                  properties:
+                    room_types:
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/RoomType'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/rooms/room-types/{id}:
+  get:
+    tags: [Room Types]
+    summary: Get room type by ID (with rooms)
+    operationId: getRoomTypeById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Room type details
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                  example: true
+                message:
+                  type: string
+                data:
+                  type: object
+                  properties:
+                    room_type:
+                      $ref: '#/components/schemas/RoomType'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  put:
+    tags: [Room Types]
+    summary: Update room type (Admin only)
+    operationId: updateRoomType
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateRoomTypeRequest'
+    responses:
+      '200':
+        description: Room type updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  delete:
+    tags: [Room Types]
+    summary: Delete room type (Admin only)
+    description: Fails if rooms use this type.
+    operationId: deleteRoomType
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Room type deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Room type has existing rooms
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+# ── Rooms ──────────────────────────────────────────────────────
+
+/rooms/available:
+  get:
+    tags: [Rooms]
+    summary: Get available rooms
+    description: All rooms with status 'available' in active blocks/floors.
+    operationId: getAvailableRooms
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: block_id
+        in: query
+        schema: { type: string, format: uuid }
+      - name: room_type_id
+        in: query
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Available rooms
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/rooms/dashboard:
+  get:
+    tags: [Rooms]
+    summary: Room occupancy dashboard (Admin/Warden)
+    description: |
+      Aggregated stats: total rooms, capacity, occupancy rate,
+      status breakdown, rooms per block, rooms per type.
+    operationId: getRoomDashboard
+    security:
+      - BearerAuth: []
+    responses:
+      '200':
+        description: Dashboard data
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/rooms/hierarchy:
+  get:
+    tags: [Rooms]
+    summary: Get full room hierarchy (blocks → floors → rooms)
+    operationId: getRoomHierarchy
+    security:
+      - BearerAuth: []
+    responses:
+      '200':
+        description: Hierarchy tree
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/rooms:
+  post:
+    tags: [Rooms]
+    summary: Create a room (Admin/Warden)
+    operationId: createRoom
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateRoomRequest'
+          example:
+            room_number: A-201
+            floor_id: "2e1ec6e8-4e1e-41af-8c8e-1f1f464ed3f5"
+            room_type_id: "73686d33-338d-4c5c-bd4d-2f49ad63d50e"
+            status: available
+            notes: Corner room with extra window
+    responses:
+      '201':
+        description: Room created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Room number already exists
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        description: Floor or room type not found
+      '500':
+        $ref: '#/components/responses/ServerError'
+  get:
+    tags: [Rooms]
+    summary: Get all rooms (with filters)
+    operationId: getAllRooms
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 20 }
+      - name: block_id
+        in: query
+        schema: { type: string, format: uuid }
+      - name: floor_id
+        in: query
+        schema: { type: string, format: uuid }
+      - name: room_type_id
+        in: query
+        schema: { type: string, format: uuid }
+      - name: status
+        in: query
+        schema: { type: string, enum: [available, occupied, maintenance, reserved] }
+      - name: is_active
+        in: query
+        schema: { type: string, enum: ['true', 'false'] }
+      - name: search
+        in: query
+        schema: { type: string }
+        description: Search by room number
+      - name: sortBy
+        in: query
+        schema: { type: string, default: room_number }
+      - name: order
+        in: query
+        schema: { type: string, enum: [ASC, DESC], default: ASC }
+    responses:
+      '200':
+        description: Rooms list with pagination
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/rooms/{id}:
+  get:
+    tags: [Rooms]
+    summary: Get room by ID
+    operationId: getRoomById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Room details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  put:
+    tags: [Rooms]
+    summary: Update room (Admin/Warden)
+    operationId: updateRoom
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateRoomRequest'
+    responses:
+      '200':
+        description: Room updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  delete:
+    tags: [Rooms]
+    summary: Delete room (Admin only)
+    description: Fails if room is occupied.
+    operationId: deleteRoom
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Room deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Room is occupied
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/rooms/{id}/status:
+  patch:
+    tags: [Rooms]
+    summary: Update room status (Admin/Warden)
+    operationId: updateRoomStatus
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [status]
+            properties:
+              status:
+                type: string
+                enum: [available, occupied, maintenance, reserved]
+          example:
+            status: maintenance
+    responses:
+      '200':
+        description: Status updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/rooms/{id}/images:
+  get:
+    tags: [Room Images]
+    summary: Get room images
+    operationId: getRoomImages
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Room images
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  post:
+    tags: [Room Images]
+    summary: Upload room images (Admin/Warden)
+    operationId: uploadRoomImages
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            $ref: '#/components/schemas/UploadRoomImagesRequest'
+    responses:
+      '201':
+        description: Room images uploaded
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: No files uploaded or invalid image file
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/rooms/{id}/images/{imageId}/primary:
+  put:
+    tags: [Room Images]
+    summary: Set primary room image (Admin/Warden)
+    operationId: setPrimaryRoomImage
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: imageId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Primary image updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/rooms/{id}/images/{imageId}:
+  delete:
+    tags: [Room Images]
+    summary: Delete room image (Admin/Warden)
+    operationId: deleteRoomImage
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: imageId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Room image deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/rooms/{id}/inspections:
+  get:
+    tags: [Room Inspections]
+    summary: Get room inspection logs
+    operationId: getRoomInspections
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 20, maximum: 100 }
+      - name: condition_rating
+        in: query
+        schema: { type: integer, minimum: 1, maximum: 5 }
+      - name: maintenance_required
+        in: query
+        schema: { type: string, enum: ['true', 'false'] }
+      - name: sortBy
+        in: query
+        schema: { type: string, enum: [inspected_at, condition_rating, created_at], default: inspected_at }
+      - name: order
+        in: query
+        schema: { type: string, enum: [ASC, DESC, asc, desc], default: DESC }
+    responses:
+      '200':
+        description: Room inspections
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  post:
+    tags: [Room Inspections]
+    summary: Create room inspection log (Admin/Warden)
+    operationId: createRoomInspection
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateRoomInspectionRequest'
+    responses:
+      '201':
+        description: Room inspection created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Validation failed
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'

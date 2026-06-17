@@ -1,0 +1,11 @@
+node_modules
+npm-debug.log*
+.env
+.env.*
+*.md
+.git
+.gitignore
+logs
+uploads
+coverage
+.nyc_output

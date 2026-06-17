@@ -1,0 +1,293 @@
+# ═══════════════════════════════════════════════════════════════
+# VISITOR MANAGEMENT PATHS
+# ═══════════════════════════════════════════════════════════════
+
+/visitors/register:
+  post:
+    tags: [Visitors]
+    summary: Register a visitor
+    description: Student registers a visitor for check-in.
+    operationId: registerVisitor
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateVisitorRequest'
+    responses:
+      '201':
+        description: Visitor registered successfully
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisitorResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+/visitors/my:
+  get:
+    tags: [Visitors]
+    summary: Get my visitors
+    description: Students view visitors registered under their account.
+    operationId: getMyVisitors
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+      - name: status
+        in: query
+        schema: { type: string, enum: [checked_in, checked_out, cancelled] }
+      - name: visit_date
+        in: query
+        schema: { type: string, format: date }
+    responses:
+      '200':
+        description: Visitor list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+/visitors/today:
+  get:
+    tags: [Visitors]
+    summary: Get today's visitors
+    description: Admin/Warden dashboard for visitors checked in today.
+    operationId: getTodaysVisitors
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: status
+        in: query
+        schema: { type: string, enum: [checked_in, checked_out, cancelled] }
+    responses:
+      '200':
+        description: Today visitor list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+
+/visitors:
+  get:
+    tags: [Visitors]
+    summary: Get all visitors
+    description: Admin/Warden paginated visitor listing.
+    operationId: getAllVisitors
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+      - name: status
+        in: query
+        schema: { type: string, enum: [checked_in, checked_out, cancelled] }
+      - name: visit_date
+        in: query
+        schema: { type: string, format: date }
+    responses:
+      '200':
+        description: Visitor list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+
+/visitors/report:
+  get:
+    tags: [Visitors]
+    summary: Generate visitor report
+    operationId: generateVisitorReport
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: start_date
+        in: query
+        required: true
+        schema: { type: string, format: date }
+      - name: end_date
+        in: query
+        required: true
+        schema: { type: string, format: date }
+    responses:
+      '200':
+        description: Visitor report
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Start and end date are required
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+
+/visitors/{id}:
+  get:
+    tags: [Visitors]
+    summary: Get visitor by ID
+    operationId: getVisitorById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Visitor details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisitorResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+  patch:
+    tags: [Visitors]
+    summary: Update visitor details
+    operationId: updateVisitor
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateVisitorRequest'
+    responses:
+      '200':
+        description: Visitor updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisitorResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+  delete:
+    tags: [Visitors]
+    summary: Delete visitor record
+    operationId: deleteVisitor
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Visitor deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+/visitors/{id}/checkout:
+  patch:
+    tags: [Visitors]
+    summary: Check out visitor
+    operationId: checkoutVisitor
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CheckoutVisitorRequest'
+    responses:
+      '200':
+        description: Visitor checked out
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisitorResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+/visitors/{id}/cancel:
+  patch:
+    tags: [Visitors]
+    summary: Cancel visitor entry
+    operationId: cancelVisitor
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CancelVisitorRequest'
+    responses:
+      '200':
+        description: Visitor cancelled
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/VisitorResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'

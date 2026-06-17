@@ -1,0 +1,629 @@
+# ═══════════════════════════════════════════════════════════════
+# ALLOCATION REQUEST PATHS
+# ═══════════════════════════════════════════════════════════════
+
+/allocations/requests:
+  post:
+    tags: [Allocations - Requests]
+    summary: Create allocation request
+    description: Student submits a request for room allocation
+    operationId: createAllocationRequest
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateAllocationRequestRequest'
+    responses:
+      '201':
+        description: Allocation request created successfully
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationRequestResponse'
+      '400':
+        description: Validation failed or duplicate request
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+  get:
+    tags: [Allocations - Requests]
+    summary: Get all allocation requests
+    description: Admin/Warden can retrieve all allocation requests with filters
+    operationId: getAllAllocationRequests
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 10
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum: [pending, approved, rejected, cancelled, allocated]
+      - name: academic_year
+        in: query
+        schema:
+          type: string
+    responses:
+      '200':
+        description: Allocation requests retrieved successfully
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationRequestsListResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+/allocations/requests/my:
+  get:
+    tags: [Allocations - Requests]
+    summary: Get my allocation requests
+    description: Student retrieves their own allocation requests
+    operationId: getMyAllocationRequests
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 10
+    responses:
+      '200':
+        description: Your allocation requests
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationRequestsListResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+
+/allocations/requests/{id}:
+  get:
+    tags: [Allocations - Requests]
+    summary: Get allocation request details
+    operationId: getAllocationRequestById
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Allocation request details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationRequestDetailResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '404':
+        $ref: '#/components/responses/NotFound'
+
+/allocations/requests/{id}/review:
+  patch:
+    tags: [Allocations - Requests]
+    summary: Review allocation request
+    description: Admin/Warden approves or rejects a request
+    operationId: reviewAllocationRequest
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ReviewAllocationRequestRequest'
+    responses:
+      '200':
+        description: Request reviewed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationRequestDetailResponse'
+      '400':
+        description: Invalid status or request already reviewed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+/allocations/requests/{id}/cancel:
+  patch:
+    tags: [Allocations - Requests]
+    summary: Cancel allocation request
+    description: Student cancels their pending request
+    operationId: cancelAllocationRequest
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Request cancelled
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationRequestDetailResponse'
+      '400':
+        description: Cannot cancel non-pending request
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        description: Unauthorized to cancel this request
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+
+# ═══════════════════════════════════════════════════════════════
+# ALLOCATION PATHS
+# ═══════════════════════════════════════════════════════════════
+
+/allocations:
+  post:
+    tags: [Allocations]
+    summary: Create allocation (direct)
+    description: Admin/Warden directly allocates a room to a student
+    operationId: createAllocation
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateAllocationRequest'
+    responses:
+      '201':
+        description: Room allocated successfully
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationResponse'
+      '400':
+        description: Student not found, room full, or duplicate allocation
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+  get:
+    tags: [Allocations]
+    summary: Get all allocations
+    description: Admin/Warden retrieves all allocations
+    operationId: getAllAllocations
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 10
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum: [active, checked_out, cancelled, transferred]
+      - name: academic_year
+        in: query
+        schema:
+          type: string
+      - name: room_id
+        in: query
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: All allocations
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationsListResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+/allocations/my:
+  get:
+    tags: [Allocations]
+    summary: Get my current allocation
+    description: Student retrieves their active room allocation
+    operationId: getMyAllocation
+    security:
+      - bearerAuth: []
+    responses:
+      '200':
+        description: Your current allocation
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationDetailResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '404':
+        description: No active allocation
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+
+/allocations/dashboard:
+  get:
+    tags: [Allocations]
+    summary: Get allocation dashboard
+    description: Admin/Warden gets allocation statistics
+    operationId: getAllocationDashboard
+    security:
+      - bearerAuth: []
+    responses:
+      '200':
+        description: Allocation statistics
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationDashboardResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+/allocations/{id}:
+  get:
+    tags: [Allocations]
+    summary: Get allocation details
+    operationId: getAllocationById
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Allocation details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationDetailResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '404':
+        $ref: '#/components/responses/NotFound'
+
+/allocations/{id}/checkout:
+  post:
+    tags: [Allocations]
+    summary: Checkout from allocation
+    description: Admin/Warden processes a student checkout
+    operationId: checkoutAllocation
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CheckoutRequest'
+    responses:
+      '200':
+        description: Checkout processed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AllocationDetailResponse'
+      '400':
+        description: Cannot checkout non-active allocation
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+# ═══════════════════════════════════════════════════════════════
+# ROOM TRANSFER PATHS
+# ═══════════════════════════════════════════════════════════════
+
+/allocations/transfers:
+  post:
+    tags: [Allocations - Transfers]
+    summary: Create room transfer request
+    description: Student requests a room transfer
+    operationId: createRoomTransfer
+    security:
+      - bearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateRoomTransferRequest'
+    responses:
+      '201':
+        description: Transfer request created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomTransferResponse'
+      '400':
+        description: No active allocation or existing pending transfer
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+  get:
+    tags: [Allocations - Transfers]
+    summary: Get all transfer requests
+    description: Admin/Warden retrieves all transfer requests
+    operationId: getAllRoomTransfers
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 10
+      - name: status
+        in: query
+        schema:
+          type: string
+          enum: [pending, approved, rejected, completed, cancelled]
+    responses:
+      '200':
+        description: All transfer requests
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomTransfersListResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+/allocations/transfers/my:
+  get:
+    tags: [Allocations - Transfers]
+    summary: Get my transfer requests
+    description: Student retrieves their transfer requests
+    operationId: getMyRoomTransfers
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema:
+          type: integer
+          default: 1
+      - name: limit
+        in: query
+        schema:
+          type: integer
+          default: 10
+    responses:
+      '200':
+        description: Your transfer requests
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomTransfersListResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+
+/allocations/transfers/{id}:
+  get:
+    tags: [Allocations - Transfers]
+    summary: Get transfer request details
+    operationId: getRoomTransferById
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Transfer request details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomTransferDetailResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '404':
+        $ref: '#/components/responses/NotFound'
+
+/allocations/transfers/{id}/review:
+  patch:
+    tags: [Allocations - Transfers]
+    summary: Review transfer request
+    description: Admin/Warden approves or rejects a transfer
+    operationId: reviewRoomTransfer
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ReviewRoomTransferRequest'
+    responses:
+      '200':
+        description: Transfer reviewed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomTransferDetailResponse'
+      '400':
+        description: Invalid status or transfer already reviewed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'
+
+/allocations/transfers/{id}/cancel:
+  patch:
+    tags: [Allocations - Transfers]
+    summary: Cancel transfer request
+    description: Student cancels their pending transfer request
+    operationId: cancelRoomTransfer
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Transfer cancelled
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomTransferDetailResponse'
+      '400':
+        description: Cannot cancel non-pending transfer
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        description: Unauthorized to cancel this transfer
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+
+/allocations/transfers/{id}/complete:
+  post:
+    tags: [Allocations - Transfers]
+    summary: Complete room transfer
+    description: Admin/Warden executes an approved room transfer
+    operationId: completeRoomTransfer
+    security:
+      - bearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+    responses:
+      '200':
+        description: Transfer completed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RoomTransferDetailResponse'
+      '400':
+        description: Transfer not approved or rooms not available
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '401':
+        $ref: '#/components/responses/Unauthorized'
+      '403':
+        $ref: '#/components/responses/Forbidden'

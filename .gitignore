@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Environment
+.env
+.env.local
+
+# Logs
+*.log
+logs/
+
+# Runtime / generated artifacts
+tmp/*
+!tmp/.gitkeep
+uploads/*
+!uploads/.gitkeep
+
+# OS / editor
+.DS_Store

@@ -1,0 +1,515 @@
+# ═══════════════════════════════════════════════════════════════
+# STAFF MANAGEMENT PATHS
+# ═══════════════════════════════════════════════════════════════
+
+/staff-roles:
+  get:
+    tags: [Staff Management - Roles]
+    summary: List staff roles
+    operationId: listStaffRoles
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+      - name: search
+        in: query
+        schema: { type: string }
+      - name: is_active
+        in: query
+        schema: { type: boolean }
+    responses:
+      '200':
+        description: Staff roles list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffRoleListResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+
+  post:
+    tags: [Staff Management - Roles]
+    summary: Create staff role
+    operationId: createStaffRole
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateStaffRoleRequest'
+    responses:
+      '201':
+        description: Staff role created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffRoleResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+
+/staff-roles/{roleId}:
+  get:
+    tags: [Staff Management - Roles]
+    summary: Get staff role by ID
+    operationId: getStaffRoleById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: roleId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Staff role details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffRoleResponse'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+  put:
+    tags: [Staff Management - Roles]
+    summary: Update staff role
+    operationId: updateStaffRole
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: roleId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateStaffRoleRequest'
+    responses:
+      '200':
+        description: Staff role updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffRoleResponse'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+  delete:
+    tags: [Staff Management - Roles]
+    summary: Delete staff role
+    operationId: deleteStaffRole
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: roleId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Staff role deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+
+/staff:
+  get:
+    tags: [Staff Management - Members]
+    summary: List staff members
+    operationId: listStaffMembers
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+      - name: search
+        in: query
+        schema: { type: string }
+      - name: employment_status
+        in: query
+        schema: { type: string, enum: [active, inactive, on_leave, terminated] }
+      - name: staff_role_id
+        in: query
+        schema: { type: string, format: uuid }
+      - name: assigned_floor_id
+        in: query
+        schema: { type: string, format: uuid }
+      - name: is_active
+        in: query
+        schema: { type: boolean }
+    responses:
+      '200':
+        description: Staff members list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffListResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+  post:
+    tags: [Staff Management - Members]
+    summary: Create staff member
+    operationId: createStaffMember
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateStaffRequest'
+    responses:
+      '201':
+        description: Staff member created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+
+/staff/{staffId}:
+  get:
+    tags: [Staff Management - Members]
+    summary: Get staff member by ID
+    operationId: getStaffMemberById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: staffId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Staff member details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffResponse'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+  put:
+    tags: [Staff Management - Members]
+    summary: Update staff member
+    operationId: updateStaffMember
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: staffId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateStaffRequest'
+    responses:
+      '200':
+        description: Staff member updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffResponse'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+  delete:
+    tags: [Staff Management - Members]
+    summary: Delete staff member
+    operationId: deleteStaffMember
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: staffId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Staff member deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+
+/staff-duties:
+  get:
+    tags: [Staff Management - Duties]
+    summary: List staff duties
+    operationId: listStaffDuties
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+      - name: staff_id
+        in: query
+        schema: { type: string, format: uuid }
+      - name: duty_type
+        in: query
+        schema: { type: string, enum: [floor_patrol, visitor_management, maintenance_supervision, complaint_handling, general] }
+      - name: status
+        in: query
+        schema: { type: string, enum: [pending, assigned, in_progress, completed, cancelled] }
+      - name: priority
+        in: query
+        schema: { type: string, enum: [low, medium, high, critical] }
+    responses:
+      '200':
+        description: Staff duties list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffDutyListResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+  post:
+    tags: [Staff Management - Duties]
+    summary: Create staff duty
+    operationId: createStaffDuty
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateStaffDutyRequest'
+    responses:
+      '201':
+        description: Staff duty created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffDutyResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+/staff-duties/{dutyId}:
+  get:
+    tags: [Staff Management - Duties]
+    summary: Get staff duty by ID
+    operationId: getStaffDutyById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: dutyId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Staff duty details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffDutyResponse'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+  put:
+    tags: [Staff Management - Duties]
+    summary: Update staff duty
+    operationId: updateStaffDuty
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: dutyId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateStaffDutyRequest'
+    responses:
+      '200':
+        description: Staff duty updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffDutyResponse'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+  delete:
+    tags: [Staff Management - Duties]
+    summary: Delete staff duty
+    operationId: deleteStaffDuty
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: dutyId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Staff duty deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+
+/staff-schedules:
+  get:
+    tags: [Staff Management - Schedules]
+    summary: List staff schedules
+    operationId: listStaffSchedules
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+      - name: staff_id
+        in: query
+        schema: { type: string, format: uuid }
+      - name: day_of_week
+        in: query
+        schema: { type: string, enum: [Monday, Tuesday, Wednesday, Thursday, Friday, Saturday, Sunday] }
+      - name: shift_type
+        in: query
+        schema: { type: string, enum: [morning, afternoon, evening, night, full_day] }
+    responses:
+      '200':
+        description: Staff schedules list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffScheduleListResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+  post:
+    tags: [Staff Management - Schedules]
+    summary: Create staff schedule
+    operationId: createStaffSchedule
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateStaffScheduleRequest'
+    responses:
+      '201':
+        description: Staff schedule created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffScheduleResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+/staff-schedules/{scheduleId}:
+  get:
+    tags: [Staff Management - Schedules]
+    summary: Get staff schedule by ID
+    operationId: getStaffScheduleById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: scheduleId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Staff schedule details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffScheduleResponse'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+  put:
+    tags: [Staff Management - Schedules]
+    summary: Update staff schedule
+    operationId: updateStaffSchedule
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: scheduleId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateStaffScheduleRequest'
+    responses:
+      '200':
+        description: Staff schedule updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffScheduleResponse'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+  delete:
+    tags: [Staff Management - Schedules]
+    summary: Delete staff schedule
+    operationId: deleteStaffSchedule
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: scheduleId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Staff schedule deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'

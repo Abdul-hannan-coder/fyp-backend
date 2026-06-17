@@ -1,0 +1,609 @@
+# ═══════════════════════════════════════════════════════════════
+# AUTH & PROFILE PATHS
+# ═══════════════════════════════════════════════════════════════
+
+/health:
+  get:
+    tags: [Health]
+    summary: Server health check
+    operationId: healthCheck
+    servers:
+      - url: http://localhost:5000
+        description: Local health endpoint
+      - url: https://api.hostelmanagement.com
+        description: Production health endpoint
+    responses:
+      '200':
+        description: Server is running
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HealthResponse'
+
+/auth/register:
+  post:
+    tags: [Authentication]
+    summary: Register a new user
+    description: |
+      Create a new user account. Sends OTP to email for verification.
+      No tokens returned until email is verified.
+    operationId: registerUser
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RegisterRequest'
+          examples:
+            student:
+              summary: Register a student
+              value:
+                email: sara.khan@university.edu.pk
+                password: SecurePass123
+                full_name: Sara Khan
+                phone: '+92-300-1234567'
+                preferred_room_type_id: 550e8400-e29b-41d4-a716-446655440000
+                role_name: student
+    responses:
+      '201':
+        description: Registration successful, OTP sent
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Email already registered or validation failed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/auth/verify-email:
+  post:
+    tags: [Email Verification]
+    summary: Verify email with OTP
+    description: |
+      Submit the 6-digit OTP to verify account. Returns JWT tokens on success.
+      Locked after 5 failed attempts.
+    operationId: verifyEmail
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/VerifyEmailRequest'
+    responses:
+      '200':
+        description: Email verified — returns tokens
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthResponse'
+      '400':
+        description: Invalid/expired OTP or already verified
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ErrorResponse'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '429':
+        description: Too many failed attempts
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/auth/resend-otp:
+  post:
+    tags: [Email Verification]
+    summary: Resend email verification OTP
+    description: Rate limited to 60 seconds between requests.
+    operationId: resendOtp
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ResendOtpRequest'
+    responses:
+      '200':
+        description: New OTP sent
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Email already verified
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '429':
+        description: Rate limit — wait before retrying
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/auth/login:
+  post:
+    tags: [Authentication]
+    summary: Login user
+    description: Authenticate with email/password. Returns JWT access + refresh tokens.
+    operationId: loginUser
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/LoginRequest'
+          examples:
+            admin:
+              summary: Login as admin
+              value:
+                email: admin@hostel.com
+                password: password123
+    responses:
+      '200':
+        description: Login successful
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AuthResponse'
+      '401':
+        description: Invalid email or password
+      '403':
+        description: Account deactivated or unverified
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/auth/refresh-token:
+  post:
+    tags: [Authentication]
+    summary: Refresh access token
+    description: Exchange refresh token for new token pair (token rotation).
+    operationId: refreshToken
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/RefreshTokenRequest'
+    responses:
+      '200':
+        description: Token refreshed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        description: Invalid, expired, or revoked refresh token
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/auth/logout:
+  post:
+    tags: [Authentication]
+    summary: Logout user
+    description: Revoke the refresh token.
+    operationId: logoutUser
+    security:
+      - BearerAuth: []
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/LogoutRequest'
+    responses:
+      '200':
+        description: Logout successful
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/auth/forgot-password:
+  post:
+    tags: [Password Reset]
+    summary: Request password reset OTP
+    description: Always returns 200 to prevent email enumeration.
+    operationId: forgotPassword
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ForgotPasswordRequest'
+    responses:
+      '200':
+        description: OTP sent (or silently ignored)
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '429':
+        description: Rate limit
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/auth/reset-password:
+  post:
+    tags: [Password Reset]
+    summary: Reset password with OTP
+    description: Resets password, revokes all tokens, sends confirmation email.
+    operationId: resetPassword
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ResetPasswordRequest'
+    responses:
+      '200':
+        description: Password reset successfully
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Invalid/expired OTP
+      '429':
+        description: Too many failed attempts
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/auth/profile:
+  get:
+    tags: [Profile]
+    summary: Get current user profile
+    operationId: getProfile
+    security:
+      - BearerAuth: []
+    responses:
+      '200':
+        description: Profile retrieved
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  put:
+    tags: [Profile]
+    summary: Update current user profile
+    description: Update full_name and/or phone.
+    operationId: updateProfile
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateProfileRequest'
+    responses:
+      '200':
+        description: Profile updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/auth/change-password:
+  post:
+    tags: [Profile]
+    summary: Change password
+    description: Changes password and revokes all refresh tokens.
+    operationId: changePassword
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ChangePasswordRequest'
+    responses:
+      '200':
+        description: Password changed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Current password incorrect
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+# ═══════════════════════════════════════════════════════════════
+# ADMIN: USER MANAGEMENT
+# ═══════════════════════════════════════════════════════════════
+
+/auth/users:
+  get:
+    tags: [Admin - User Management]
+    summary: List all users (Admin only)
+    operationId: getAllUsers
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10, maximum: 100 }
+      - name: search
+        in: query
+        schema: { type: string }
+        description: Search by name or email
+      - name: role_name
+        in: query
+        schema: { type: string, enum: [admin, warden, staff, student] }
+      - name: is_active
+        in: query
+        schema: { type: string, enum: ['true', 'false'] }
+      - name: sortBy
+        in: query
+        schema: { type: string, default: created_at }
+      - name: order
+        in: query
+        schema: { type: string, enum: [ASC, DESC], default: DESC }
+    responses:
+      '200':
+        description: Users list with pagination
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/auth/users/{id}:
+  get:
+    tags: [Admin - User Management]
+    summary: Get user by ID (Admin only)
+    operationId: getUserById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: User details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  delete:
+    tags: [Admin - User Management]
+    summary: Delete user permanently (Admin only)
+    description: Cannot delete yourself.
+    operationId: deleteUser
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: User deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Cannot delete own account
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/auth/users/{id}/deactivate:
+  patch:
+    tags: [Admin - User Management]
+    summary: Deactivate (block) user (Admin only)
+    description: Deactivates account and revokes all tokens. Cannot deactivate yourself.
+    operationId: deactivateUser
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: User deactivated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Already deactivated or self-deactivation
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/auth/users/{id}/activate:
+  patch:
+    tags: [Admin - User Management]
+    summary: Activate (unblock) user (Admin only)
+    operationId: activateUser
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: User activated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Already active
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/auth/users/{id}/approve:
+  patch:
+    tags: [Admin - User Management]
+    summary: Approve user account (Admin only)
+    description: Marks a pending user as approved so they can access approved-only flows.
+    operationId: approveUser
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: User approved
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: User is already approved or self-approval attempted
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/auth/users/{id}/reject:
+  patch:
+    tags: [Admin - User Management]
+    summary: Reject user account request (Admin only)
+    description: Rejects a pending user account and revokes refresh tokens.
+    operationId: rejectUser
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [deactivation_reason]
+            properties:
+              deactivation_reason:
+                type: string
+          example:
+            deactivation_reason: Incomplete registration details
+    responses:
+      '200':
+        description: User request rejected
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Rejection reason missing, self-rejection attempted, or user already approved
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/auth/users/{id}/role:
+  patch:
+    tags: [Admin - User Management]
+    summary: Change user role (Admin only)
+    description: Cannot change your own role.
+    operationId: changeUserRole
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [role_name]
+            properties:
+              role_name:
+                type: string
+                enum: [admin, warden, staff, student]
+          example:
+            role_name: warden
+    responses:
+      '200':
+        description: Role changed
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Cannot change own role or invalid role
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'

@@ -1,0 +1,79 @@
+responses:
+
+  ValidationError:
+    description: Request body failed validation
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'
+        example:
+          success: false
+          message: Validation failed
+          errors:
+            - field: email
+              message: Please provide a valid email
+
+  UnauthorizedError:
+    description: Missing, invalid, or expired Bearer token
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'
+        example:
+          success: false
+          message: No token provided
+          errors: null
+
+  Unauthorized:
+    $ref: '#/components/responses/UnauthorizedError'
+
+  ForbiddenError:
+    description: Authenticated but not authorized for this resource
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'
+        example:
+          success: false
+          message: You do not have permission to access this resource
+          errors: null
+
+  Forbidden:
+    $ref: '#/components/responses/ForbiddenError'
+
+  NotFoundError:
+    description: Requested resource not found
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'
+        example:
+          success: false
+          message: Resource not found
+          errors: null
+
+  NotFound:
+    $ref: '#/components/responses/NotFoundError'
+
+  ServerError:
+    description: Internal server error
+    content:
+      application/json:
+        schema:
+          $ref: '#/components/schemas/ErrorResponse'
+        example:
+          success: false
+          message: Internal server error
+          errors: null
+
+securitySchemes:
+  BearerAuth:
+    type: http
+    scheme: bearer
+    bearerFormat: JWT
+    description: JWT access token from /auth/login or /auth/verify-email
+  bearerAuth:
+    type: http
+    scheme: bearer
+    bearerFormat: JWT
+    description: JWT access token from /auth/login or /auth/verify-email

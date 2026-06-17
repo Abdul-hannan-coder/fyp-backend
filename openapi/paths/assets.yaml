@@ -1,0 +1,336 @@
+# ═══════════════════════════════════════════════════════════════
+# ASSET MANAGEMENT PATHS
+# ═══════════════════════════════════════════════════════════════
+
+/asset-categories:
+  get:
+    tags: [Asset Management - Categories]
+    summary: List asset categories
+    operationId: listAssetCategories
+    security:
+      - BearerAuth: []
+    responses:
+      '200':
+        description: Asset categories list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetCategoryListResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+
+  post:
+    tags: [Asset Management - Categories]
+    summary: Create asset category
+    operationId: createAssetCategory
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateAssetCategoryRequest'
+    responses:
+      '201':
+        description: Asset category created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetCategoryResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+
+/asset-categories/{categoryId}:
+  put:
+    tags: [Asset Management - Categories]
+    summary: Update asset category
+    operationId: updateAssetCategory
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: categoryId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateAssetCategoryRequest'
+    responses:
+      '200':
+        description: Asset category updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetCategoryResponse'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+  delete:
+    tags: [Asset Management - Categories]
+    summary: Delete asset category
+    operationId: deleteAssetCategory
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: categoryId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Asset category deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+
+/assets:
+  get:
+    tags: [Asset Management - Assets]
+    summary: List assets with filters
+    operationId: listAssets
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+      - name: status
+        in: query
+        schema: { type: string, enum: [available, allocated, maintenance, retired, lost] }
+      - name: condition
+        in: query
+        schema: { type: string, enum: [excellent, good, fair, poor, damaged] }
+      - name: category_id
+        in: query
+        schema: { type: string, format: uuid }
+      - name: room_id
+        in: query
+        schema: { type: string, format: uuid }
+      - name: search
+        in: query
+        schema: { type: string }
+    responses:
+      '200':
+        description: Assets list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetListResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+  post:
+    tags: [Asset Management - Assets]
+    summary: Create asset
+    operationId: createAsset
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateAssetRequest'
+    responses:
+      '201':
+        description: Asset created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+/assets/{id}:
+  get:
+    tags: [Asset Management - Assets]
+    summary: Get asset by ID
+    operationId: getAssetById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Asset details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetResponse'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+  put:
+    tags: [Asset Management - Assets]
+    summary: Update asset
+    operationId: updateAsset
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateAssetRequest'
+    responses:
+      '200':
+        description: Asset updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetResponse'
+
+  delete:
+    tags: [Asset Management - Assets]
+    summary: Delete asset
+    operationId: deleteAsset
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Asset deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+
+/assets/{id}/history:
+  get:
+    tags: [Asset Management - Assets]
+    summary: Get asset allocation and maintenance history
+    operationId: getAssetHistory
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Asset history
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetHistoryResponse'
+
+/asset-allocations:
+  get:
+    tags: [Asset Management - Allocations]
+    summary: List asset allocations
+    operationId: listAssetAllocations
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+    responses:
+      '200':
+        description: Asset allocations list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetAllocationListResponse'
+
+  post:
+    tags: [Asset Management - Allocations]
+    summary: Allocate asset to room
+    operationId: allocateAsset
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/AllocateAssetRequest'
+    responses:
+      '201':
+        description: Asset allocated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetAllocationResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+/asset-maintenance:
+  get:
+    tags: [Asset Management - Maintenance]
+    summary: List asset maintenance records
+    operationId: listAssetMaintenance
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+    responses:
+      '200':
+        description: Maintenance records list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetMaintenanceListResponse'
+
+  post:
+    tags: [Asset Management - Maintenance]
+    summary: Report asset maintenance or damage
+    operationId: reportAssetMaintenance
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ReportMaintenanceRequest'
+    responses:
+      '201':
+        description: Maintenance report created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AssetMaintenanceResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'

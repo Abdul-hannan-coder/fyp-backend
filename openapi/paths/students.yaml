@@ -1,0 +1,518 @@
+# ═══════════════════════════════════════════════════════════════
+# STUDENT MANAGEMENT PATHS
+# ═══════════════════════════════════════════════════════════════
+
+/students:
+  post:
+    tags: [Students]
+    summary: Create student profile
+    description: |
+      Admin/Warden can create for any user via `user_id`.
+      Student creates their own (user_id defaults to logged-in user).
+    operationId: createStudent
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateStudentRequest'
+    responses:
+      '201':
+        description: Student created
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: Validation error or student exists
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  get:
+    tags: [Students]
+    summary: List all students
+    description: Paginated list with search, filtering, sorting. Students see only themselves.
+    operationId: listStudents
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10, maximum: 100 }
+      - name: search
+        in: query
+        schema: { type: string }
+        description: Search by name, email, or student_id
+      - name: department
+        in: query
+        schema: { type: string }
+      - name: year_of_study
+        in: query
+        schema: { type: integer }
+      - name: semester
+        in: query
+        schema: { type: integer }
+      - name: gender
+        in: query
+        schema: { type: string, enum: [male, female, other] }
+      - name: is_active
+        in: query
+        schema: { type: string, enum: ['true', 'false'] }
+      - name: sortBy
+        in: query
+        schema: { type: string, default: created_at }
+      - name: order
+        in: query
+        schema: { type: string, enum: [ASC, DESC], default: DESC }
+    responses:
+      '200':
+        description: Students list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/students/{id}:
+  get:
+    tags: [Students]
+    summary: Get student by ID
+    description: Includes documents and emergency contacts. Students see only own profile.
+    operationId: getStudentById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Student details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  put:
+    tags: [Students]
+    summary: Update student profile
+    operationId: updateStudent
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateStudentRequest'
+    responses:
+      '200':
+        description: Student updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  delete:
+    tags: [Students]
+    summary: Delete student — soft delete (Admin only)
+    description: Sets is_active=false and deactivates user account.
+    operationId: deleteStudent
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Student deactivated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+# ── Emergency Contacts ─────────────────────────────────────────
+
+/students/{id}/emergency-contacts:
+  post:
+    tags: [Emergency Contacts]
+    summary: Add emergency contact
+    operationId: createEmergencyContact
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/CreateEmergencyContactRequest'
+    responses:
+      '201':
+        description: Contact added
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  get:
+    tags: [Emergency Contacts]
+    summary: Get emergency contacts for student
+    operationId: getEmergencyContacts
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Contacts list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/students/{id}/emergency-contacts/{contactId}:
+  put:
+    tags: [Emergency Contacts]
+    summary: Update emergency contact
+    operationId: updateEmergencyContact
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: contactId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateEmergencyContactRequest'
+    responses:
+      '200':
+        description: Contact updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  delete:
+    tags: [Emergency Contacts]
+    summary: Delete emergency contact
+    operationId: deleteEmergencyContact
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: contactId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Contact deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+# ── Documents ──────────────────────────────────────────────────
+
+/students/{id}/profile-photo:
+  post:
+    tags: [Documents]
+    summary: Upload profile photo
+    operationId: uploadProfilePhoto
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            properties:
+              photo:
+                type: string
+                format: binary
+    responses:
+      '200':
+        description: Photo uploaded
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: No file uploaded
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/students/{id}/documents:
+  post:
+    tags: [Documents]
+    summary: Upload student document
+    operationId: uploadStudentDocument
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            required: [document, document_type]
+            properties:
+              document:
+                type: string
+                format: binary
+              document_type:
+                type: string
+                example: cnic
+              document_name:
+                type: string
+    responses:
+      '201':
+        description: Document uploaded
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: No file or missing document_type
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+  get:
+    tags: [Documents]
+    summary: Get all documents for student
+    operationId: getStudentDocuments
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Documents list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/students/{id}/documents/{documentId}:
+  delete:
+    tags: [Documents]
+    summary: Delete a document
+    operationId: deleteStudentDocument
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: documentId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Document deleted
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+# ── Bulk Operations ────────────────────────────────────────────
+
+/students/export/csv:
+  get:
+    tags: [Bulk Operations]
+    summary: Export students to CSV (Admin/Warden)
+    operationId: exportStudentsToCSV
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: department
+        in: query
+        schema: { type: string }
+      - name: year_of_study
+        in: query
+        schema: { type: integer }
+      - name: gender
+        in: query
+        schema: { type: string, enum: [male, female, other] }
+      - name: is_active
+        in: query
+        schema: { type: string, enum: ['true', 'false'] }
+    responses:
+      '200':
+        description: CSV file download
+        content:
+          text/csv:
+            schema:
+              type: string
+              format: binary
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+/students/import/csv:
+  post:
+    tags: [Bulk Operations]
+    summary: Import students from CSV (Admin only)
+    operationId: importStudentsFromCSV
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            type: object
+            properties:
+              file:
+                type: string
+                format: binary
+                description: CSV file (max 5MB)
+    responses:
+      '201':
+        description: Import results
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        description: No file or invalid CSV
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '500':
+        $ref: '#/components/responses/ServerError'

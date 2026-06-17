@@ -1,0 +1,258 @@
+# ═══════════════════════════════════════════════════════════════
+# SUPPORT / TICKETS PATHS
+# ═══════════════════════════════════════════════════════════════
+
+/support/tickets:
+  post:
+    tags: [Support - Tickets]
+    summary: Create support ticket
+    description: Students create a ticket and may upload one attachment.
+    operationId: createSupportTicket
+    security:
+      - BearerAuth: []
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            $ref: '#/components/schemas/CreateSupportTicketRequest'
+    responses:
+      '201':
+        description: Ticket created successfully
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportTicketResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '500':
+        $ref: '#/components/responses/ServerError'
+
+  get:
+    tags: [Support - Tickets]
+    summary: Get all support tickets
+    description: Admin/Warden ticket list with filters.
+    operationId: getAllSupportTickets
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+      - name: status
+        in: query
+        schema: { type: string, enum: [open, in_progress, resolved, closed] }
+      - name: category
+        in: query
+        schema: { type: string, enum: [room_issue, payment_issue, allocation_issue, facility_issue, other] }
+      - name: priority
+        in: query
+        schema: { type: string, enum: [low, medium, high] }
+    responses:
+      '200':
+        description: Tickets list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+
+/support/tickets/my:
+  get:
+    tags: [Support - Tickets]
+    summary: Get my support tickets
+    description: Students retrieve their own submitted tickets.
+    operationId: getMySupportTickets
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: page
+        in: query
+        schema: { type: integer, default: 1 }
+      - name: limit
+        in: query
+        schema: { type: integer, default: 10 }
+      - name: status
+        in: query
+        schema: { type: string, enum: [open, in_progress, resolved, closed] }
+      - name: category
+        in: query
+        schema: { type: string, enum: [room_issue, payment_issue, allocation_issue, facility_issue, other] }
+    responses:
+      '200':
+        description: Student tickets list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+
+/support/tickets/{id}:
+  get:
+    tags: [Support - Tickets]
+    summary: Get support ticket by ID
+    operationId: getSupportTicketById
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Ticket details
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportTicketResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+/support/tickets/{id}/comments:
+  post:
+    tags: [Support - Tickets]
+    summary: Add comment to ticket
+    description: Add a comment and optionally upload one attachment.
+    operationId: addSupportTicketComment
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            $ref: '#/components/schemas/AddTicketCommentRequest'
+    responses:
+      '201':
+        description: Comment added
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+  get:
+    tags: [Support - Tickets]
+    summary: Get ticket comments
+    operationId: getSupportTicketComments
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Comments list
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+/support/tickets/{id}/status:
+  patch:
+    tags: [Support - Tickets]
+    summary: Update ticket status
+    description: Admin/Warden changes ticket workflow status.
+    operationId: updateSupportTicketStatus
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/UpdateSupportTicketStatusRequest'
+    responses:
+      '200':
+        description: Status updated
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportTicketResponse'
+      '400':
+        $ref: '#/components/responses/ValidationError'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+/support/tickets/{id}/assign:
+  patch:
+    tags: [Support - Tickets]
+    summary: Assign ticket to current admin
+    operationId: assignSupportTicket
+    security:
+      - BearerAuth: []
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    responses:
+      '200':
+        description: Ticket assigned
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SupportTicketResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'
+      '404':
+        $ref: '#/components/responses/NotFoundError'
+
+/support/dashboard:
+  get:
+    tags: [Support - Tickets]
+    summary: Get support dashboard metrics
+    operationId: getSupportDashboard
+    security:
+      - BearerAuth: []
+    responses:
+      '200':
+        description: Support summary metrics
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SuccessResponse'
+      '401':
+        $ref: '#/components/responses/UnauthorizedError'
+      '403':
+        $ref: '#/components/responses/ForbiddenError'

@@ -1,0 +1,138 @@
+openapi: 3.0.3
+info:
+  title: Hostel Management System API
+  version: 1.0.0
+  description: |
+    ## Hostel Management System — REST API
+
+    Production-ready API for managing hostel operations including authentication,
+    student management, room allocation, fee tracking, complaints, and more.
+
+    ### Authentication
+    All protected endpoints require a **Bearer JWT token** in the `Authorization` header:
+    ```
+    Authorization: Bearer <your_access_token>
+    ```
+
+    ### Token Flow (Production)
+    1. **Register** → receives OTP in email (no tokens yet)
+    2. **Verify Email** (`/auth/verify-email`) with OTP → receives `accessToken` + `refreshToken`
+    3. Use `accessToken` in `Authorization: Bearer <token>` for protected requests
+    4. When `accessToken` expires, call `/auth/refresh-token` with `refreshToken` (token rotation)
+    5. **Forgot Password** → OTP sent to email → **Reset Password** with OTP
+    6. On logout, call `/auth/logout` to revoke the refresh token
+
+    ### Roles & Permissions
+    | Role | Description |
+    |------|-------------|
+    | `admin` | Full system access |
+    | `warden` | Manage students, rooms, allocations, complaints |
+    | `staff` | Handle complaints, visitors, attendance |
+    | `student` | Self-service — profile, complaints, payments |
+
+    ### Response Format
+    All responses follow a consistent envelope:
+    ```json
+    {
+      "success": true | false,
+      "message": "Human-readable message",
+      "data": { ... } | null
+    }
+    ```
+
+  contact:
+    name: FYP Team
+    email: mahalapeco@gmail.com
+  license:
+    name: ISC
+
+servers:
+  - url: http://localhost:5000/api/v1
+    description: Local Development
+  - url: https://api.hostelmanagement.com/api/v1
+    description: Production
+
+tags:
+  - name: Health
+    description: Server health check
+  - name: Authentication
+    description: Register, login, logout, and token management
+  - name: Email Verification
+    description: OTP-based email verification flow
+  - name: Password Reset
+    description: Forgot and reset password via OTP
+  - name: Profile
+    description: View and update the authenticated user's profile
+  - name: Admin - User Management
+    description: Admin-only user management (list, block, unblock, delete, role change)
+  - name: Students
+    description: Student profile management (CRUD operations)
+  - name: Emergency Contacts
+    description: Emergency contact management for students
+  - name: Documents
+    description: Student document and photo upload management
+  - name: Bulk Operations
+    description: CSV import/export for students (Admin/Warden)
+  - name: Blocks
+    description: Hostel block management
+  - name: Floors
+    description: Floor management within blocks
+  - name: Room Types
+    description: Room type/category management
+  - name: Rooms
+    description: Room CRUD, status, availability, and dashboard
+  - name: Room Images
+    description: Room image upload, listing, primary image selection, and deletion
+  - name: Room Inspections
+    description: Room inspection logs and condition tracking
+  - name: Allocations-Requests
+    description: Student room allocation requests
+  - name: Allocations
+    description: Room allocations and check-in/check-out management
+  - name: Allocations-Transfers
+    description: Room transfer requests and management
+  - name: Fees - Fee Structures
+    description: Fee structure management and configuration
+  - name: Fees - Payments
+    description: Payment recording, verification, late fees, and receipt management
+  - name: Fees - Payment Proofs
+    description: Student payment proof submission and admin/warden proof review
+  - name: Fees - Refunds
+    description: Refund requests and management
+  - name: Fees - Dashboard
+    description: Fee collection dashboard and summary statistics
+  - name: Support - Tickets
+    description: Student support tickets, comments, and assignment workflow
+  - name: Visitors
+    description: Visitor registration, check-in/check-out tracking, and reports
+  - name: Attendance
+    description: Attendance marking, summaries, and daily reports
+  - name: Leave Requests
+    description: Leave applications, approvals, balances, and leave reporting
+  - name: Mess
+    description: Mess plans, subscriptions, meal menus, and billing
+  - name: Announcements
+    description: Notice board announcements, targeting, read tracking, and analytics
+  - name: Staff Management - Roles
+    description: Staff role and permission management
+  - name: Staff Management - Members
+    description: Staff member profiles, assignments, and employment status
+  - name: Staff Management - Duties
+    description: Duty assignment and tracking for staff members
+  - name: Staff Management - Schedules
+    description: Staff working schedules and shift management
+  - name: Reports & Analytics
+    description: Generate reports, view dashboards, and track KPIs
+
+# Additional paths for Reports module (referenced by config/swagger)
+paths:
+  '/reports':
+    $ref: './paths/reports.yaml#/paths/~1reports'
+  '/reports/{reportId}':
+    $ref: './paths/reports.yaml#/paths/~1reports~1{reportId}'
+  '/reports/{reportId}/export':
+    $ref: './paths/reports.yaml#/paths/~1reports~1{reportId}~1export'
+  '/dashboards/{dashboardType}':
+    $ref: './paths/dashboards.yaml#/paths/~1dashboards~1{dashboardType}'
+  '/dashboards/kpi/{moduleName}':
+    $ref: './paths/dashboards.yaml#/paths/~1dashboards~1kpi~1{moduleName}'

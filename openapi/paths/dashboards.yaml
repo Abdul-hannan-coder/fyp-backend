@@ -1,0 +1,71 @@
+/dashboards/{dashboardType}:
+  get:
+    tags: [Reports & Analytics]
+    summary: Get dashboard metrics by type
+    operationId: getDashboard
+    parameters:
+      - name: dashboardType
+        in: path
+        required: true
+        description: Type of dashboard to retrieve metrics for
+        schema:
+          type: string
+          enum: [occupancy, revenue, attendance, visitor, expense, overview]
+    responses:
+      '200':
+        description: Dashboard metrics retrieved successfully
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                data:
+                  oneOf:
+                    - $ref: '#/components/schemas/OccupancyMetrics'
+                    - $ref: '#/components/schemas/DashboardResponse'
+                message:
+                  type: string
+      '400':
+        description: Invalid dashboard type
+      '401':
+        description: Unauthorized
+      '500':
+        description: Server error
+
+/dashboards/kpi/{moduleName}:
+  get:
+    tags: [Reports & Analytics]
+    summary: Get KPI metrics for a specific module
+    operationId: getKPIs
+    parameters:
+      - name: moduleName
+        in: path
+        required: true
+        description: Module name (e.g., students, rooms, fees, staff)
+        schema:
+          type: string
+          example: students
+    responses:
+      '200':
+        description: KPI metrics retrieved successfully
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                success:
+                  type: boolean
+                data:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/KPIResponse'
+                message:
+                  type: string
+      '400':
+        description: Invalid module name
+      '401':
+        description: Unauthorized
+      '500':
+        description: Server error

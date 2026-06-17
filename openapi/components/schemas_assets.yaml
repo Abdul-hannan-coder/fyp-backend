@@ -1,0 +1,440 @@
+  # ════════════════════════════════════════════════════════════
+  # ASSET MANAGEMENT SCHEMAS
+  # ════════════════════════════════════════════════════════════
+
+  AssetCategoryBase:
+    type: object
+    properties:
+      id:
+        type: string
+        format: uuid
+      name:
+        type: string
+      description:
+        type: string
+        nullable: true
+      is_active:
+        type: boolean
+
+  AssetCategoryResponse:
+    type: object
+    properties:
+      success:
+        type: boolean
+        example: true
+      message:
+        type: string
+      data:
+        $ref: '#/components/schemas/AssetCategoryBase'
+
+  AssetCategoryListResponse:
+    type: object
+    properties:
+      success:
+        type: boolean
+        example: true
+      message:
+        type: string
+      data:
+        type: array
+        items:
+          $ref: '#/components/schemas/AssetCategoryBase'
+
+  CreateAssetCategoryRequest:
+    type: object
+    required: [name]
+    properties:
+      name:
+        type: string
+      description:
+        type: string
+      is_active:
+        type: boolean
+
+  UpdateAssetCategoryRequest:
+    type: object
+    properties:
+      name:
+        type: string
+      description:
+        type: string
+      is_active:
+        type: boolean
+
+  AssetBase:
+    type: object
+    properties:
+      id:
+        type: string
+        format: uuid
+      category_id:
+        type: string
+        format: uuid
+      room_id:
+        type: string
+        format: uuid
+        nullable: true
+      name:
+        type: string
+      asset_code:
+        type: string
+      description:
+        type: string
+        nullable: true
+      purchase_date:
+        type: string
+        format: date
+        nullable: true
+      purchase_price:
+        type: number
+        format: double
+        nullable: true
+      depreciation_rate:
+        type: number
+        format: double
+        nullable: true
+      current_value:
+        type: number
+        format: double
+        nullable: true
+      condition:
+        type: string
+        enum: [excellent, good, fair, poor, damaged]
+      status:
+        type: string
+        enum: [available, allocated, maintenance, retired, lost]
+      qr_code_data:
+        type: string
+        nullable: true
+      image_url:
+        type: string
+        nullable: true
+      notes:
+        type: string
+        nullable: true
+      retired_at:
+        type: string
+        format: date-time
+        nullable: true
+
+  AssetResponse:
+    type: object
+    properties:
+      success:
+        type: boolean
+        example: true
+      message:
+        type: string
+      data:
+        $ref: '#/components/schemas/AssetBase'
+
+  AssetListResponse:
+    type: object
+    properties:
+      success:
+        type: boolean
+        example: true
+      message:
+        type: string
+      data:
+        type: object
+        properties:
+          total:
+            type: integer
+          page:
+            type: integer
+          limit:
+            type: integer
+          pages:
+            type: integer
+          assets:
+            type: array
+            items:
+              $ref: '#/components/schemas/AssetBase'
+
+  CreateAssetRequest:
+    type: object
+    required: [category_id, name, asset_code]
+    properties:
+      category_id:
+        type: string
+        format: uuid
+      room_id:
+        type: string
+        format: uuid
+        nullable: true
+      name:
+        type: string
+      asset_code:
+        type: string
+      description:
+        type: string
+      purchase_date:
+        type: string
+        format: date
+      purchase_price:
+        type: number
+        format: double
+      depreciation_rate:
+        type: number
+        format: double
+      current_value:
+        type: number
+        format: double
+      condition:
+        type: string
+        enum: [excellent, good, fair, poor, damaged]
+      status:
+        type: string
+        enum: [available, allocated, maintenance, retired, lost]
+      image_url:
+        type: string
+      notes:
+        type: string
+
+  UpdateAssetRequest:
+    type: object
+    properties:
+      category_id:
+        type: string
+        format: uuid
+      room_id:
+        type: string
+        format: uuid
+        nullable: true
+      name:
+        type: string
+      asset_code:
+        type: string
+      description:
+        type: string
+      purchase_date:
+        type: string
+        format: date
+      purchase_price:
+        type: number
+        format: double
+      depreciation_rate:
+        type: number
+        format: double
+      current_value:
+        type: number
+        format: double
+      condition:
+        type: string
+        enum: [excellent, good, fair, poor, damaged]
+      status:
+        type: string
+        enum: [available, allocated, maintenance, retired, lost]
+      retired_at:
+        type: string
+        format: date-time
+      image_url:
+        type: string
+      notes:
+        type: string
+
+  AssetAllocationBase:
+    type: object
+    properties:
+      id:
+        type: string
+        format: uuid
+      asset_id:
+        type: string
+        format: uuid
+      room_id:
+        type: string
+        format: uuid
+      allocated_by:
+        type: string
+        format: uuid
+      allocated_at:
+        type: string
+        format: date-time
+      returned_at:
+        type: string
+        format: date-time
+        nullable: true
+      status:
+        type: string
+        enum: [active, returned, transferred]
+      notes:
+        type: string
+        nullable: true
+
+  AssetAllocationResponse:
+    type: object
+    properties:
+      success:
+        type: boolean
+        example: true
+      message:
+        type: string
+      data:
+        $ref: '#/components/schemas/AssetAllocationBase'
+
+  AssetAllocationListResponse:
+    type: object
+    properties:
+      success:
+        type: boolean
+        example: true
+      message:
+        type: string
+      data:
+        type: object
+        properties:
+          total:
+            type: integer
+          page:
+            type: integer
+          limit:
+            type: integer
+          pages:
+            type: integer
+          allocations:
+            type: array
+            items:
+              $ref: '#/components/schemas/AssetAllocationBase'
+
+  AllocateAssetRequest:
+    type: object
+    required: [asset_id, room_id]
+    properties:
+      asset_id:
+        type: string
+        format: uuid
+      room_id:
+        type: string
+        format: uuid
+      status:
+        type: string
+        enum: [active, returned, transferred]
+      notes:
+        type: string
+
+  AssetMaintenanceBase:
+    type: object
+    properties:
+      id:
+        type: string
+        format: uuid
+      asset_id:
+        type: string
+        format: uuid
+      reported_by:
+        type: string
+        format: uuid
+      assigned_to:
+        type: string
+        format: uuid
+        nullable: true
+      maintenance_type:
+        type: string
+        enum: [maintenance, damage, lost]
+      description:
+        type: string
+      estimated_cost:
+        type: number
+        format: double
+        nullable: true
+      actual_cost:
+        type: number
+        format: double
+        nullable: true
+      status:
+        type: string
+        enum: [reported, in_progress, resolved]
+      reported_at:
+        type: string
+        format: date-time
+      resolved_at:
+        type: string
+        format: date-time
+        nullable: true
+      notes:
+        type: string
+        nullable: true
+
+  AssetMaintenanceResponse:
+    type: object
+    properties:
+      success:
+        type: boolean
+        example: true
+      message:
+        type: string
+      data:
+        $ref: '#/components/schemas/AssetMaintenanceBase'
+
+  AssetMaintenanceListResponse:
+    type: object
+    properties:
+      success:
+        type: boolean
+        example: true
+      message:
+        type: string
+      data:
+        type: object
+        properties:
+          total:
+            type: integer
+          page:
+            type: integer
+          limit:
+            type: integer
+          pages:
+            type: integer
+          maintenance:
+            type: array
+            items:
+              $ref: '#/components/schemas/AssetMaintenanceBase'
+
+  ReportMaintenanceRequest:
+    type: object
+    required: [asset_id, description]
+    properties:
+      asset_id:
+        type: string
+        format: uuid
+      maintenance_type:
+        type: string
+        enum: [maintenance, damage, lost]
+      description:
+        type: string
+      estimated_cost:
+        type: number
+        format: double
+      actual_cost:
+        type: number
+        format: double
+      assigned_to:
+        type: string
+        format: uuid
+      status:
+        type: string
+        enum: [reported, in_progress, resolved]
+      notes:
+        type: string
+
+  AssetHistoryResponse:
+    type: object
+    properties:
+      success:
+        type: boolean
+        example: true
+      message:
+        type: string
+      data:
+        type: object
+        properties:
+          allocations:
+            type: array
+            items:
+              $ref: '#/components/schemas/AssetAllocationBase'
+          maintenance:
+            type: array
+            items:
+              $ref: '#/components/schemas/AssetMaintenanceBase'
